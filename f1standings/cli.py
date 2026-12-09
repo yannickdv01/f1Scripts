@@ -7,7 +7,7 @@ from .calculator import (
     CATEGORIES,
     CHAMPIONSHIP_CHOICES,
     InvalidStandingsSelection,
-    calculate_custom_standings,
+    iter_custom_standings,
     rank_standings,
     resolve_end_round,
 )
@@ -131,14 +131,9 @@ def main():
         )
         categories = CATEGORIES if args.type == "both" else (args.type,)
 
-        for category in categories:
-            results = calculate_custom_standings(
-                args.year,
-                args.start_round,
-                end_round,
-                category
-            )
-
+        for category, results in iter_custom_standings(
+            args.year, args.start_round, end_round, categories
+        ):
             print_standings(
                 args.year,
                 args.start_round,

@@ -11,7 +11,7 @@ from .calculator import (
     CHAMPIONSHIP_CHOICES,
     InvalidStandingsSelection,
     StandingsUnavailable,
-    calculate_custom_standings,
+    iter_custom_standings,
     rank_standings,
     resolve_end_round,
 )
@@ -51,8 +51,9 @@ def get_standings():
         categories = CATEGORIES if championship == "both" else (championship,)
         standings = {}
 
-        for category in categories:
-            results = calculate_custom_standings(year, start_round, end_round, category)
+        for category, results in iter_custom_standings(
+            year, start_round, end_round, categories
+        ):
             standings[category] = [
                 {**entry, "rank": rank, "points": f"{entry['points']:g}"}
                 for rank, entry in rank_standings(results)
