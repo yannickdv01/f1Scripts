@@ -7,6 +7,7 @@ from urllib.request import urlopen
 
 
 BASE_URL = "https://api.jolpi.ca/ergast/f1"
+MAX_PAGES_PER_LOOKUP = 20
 CATEGORIES = ("drivers", "constructors")
 CHAMPIONSHIP_CHOICES = (*CATEGORIES, "both")
 
@@ -24,7 +25,7 @@ def _fetch_groups(url, table_key, groups_key, entries_key):
     offset = 0
     total = None
 
-    while total is None or offset < total:
+    for _ in range(MAX_PAGES_PER_LOOKUP):
         page_url = f"{url}&offset={offset}" if offset else url
         with urlopen(page_url, timeout=15) as response:
             data = json.load(response)["MRData"]
@@ -41,6 +42,10 @@ def _fetch_groups(url, table_key, groups_key, entries_key):
 
         yield from groups
         offset += page_size
+        if offset >= total:
+            return
+
+    raise ValueError(f"Jolpica lookup exceeded {MAX_PAGES_PER_LOOKUP} pages.")
 
 
 def fetch_standings(year, category="drivers", round_number=None):
@@ -194,10 +199,17 @@ def iter_custom_standings(year, start_round, end_round, categories):
 
     for category in categories:
         _, snapshot = fetch_standings(year, category, end_round)
+        category_points = points[category]
+        if category == "constructors" and (year == "current" or int(year) > 1979):
+            # A constructor can register race results without receiving championship points.
+            for constructor_id, entry in snapshot.items():
+                if entry["points"] == 0:
+                    category_points[constructor_id] = Decimal(0)
+
         results = [
             {
                 **entry,
-                "points": points[category][entity_id],
+                "points": category_points[entity_id],
                 "wins": wins[category][entity_id],
             }
             for entity_id, entry in snapshot.items()
