@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f2ee">
+  <title>Custom F1 standings</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell header-content">
+      <a class="brand" href="{{ url_for('index') }}">
+        <span class="brand-mark" aria-hidden="true"></span>
+        F1 Scripts
+      </a>
+      <a class="data-source" href="https://jolpi.ca/">Jolpica F1 data <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <h1 id="page-title">Custom F1<br>standings</h1>
+        <p>See who scored the most across the rounds you choose.</p>
+      </div>
+    </section>
+
+    <div class="workspace">
+      <section class="settings panel" aria-labelledby="settings-title">
+        <h2 id="settings-title">Race window</h2>
+
+        <form id="standings-form" action="{{ url_for('get_standings') }}">
+          <label class="field">
+            Season
+            <input id="year" name="year" type="number" min="1950" value="2025" required>
+          </label>
+
+          <div class="round-fields">
+            <label class="field">
+              Start round
+              <input id="start" name="start" type="number" min="1" value="10" required>
+            </label>
+            <label class="field">
+              End round
+              <input id="end" name="end" type="number" min="1" placeholder="Latest" aria-describedby="end-hint">
+            </label>
+          </div>
+          <p class="hint" id="end-hint">Leave the end blank for the latest completed round.</p>
+
+          <fieldset>
+            <legend>Championship</legend>
+            <div class="championship-options">
+              <label>
+                <input type="radio" name="type" value="drivers" checked>
+                <span>Drivers</span>
+              </label>
+              <label>
+                <input type="radio" name="type" value="constructors">
+                <span>Constructors</span>
+              </label>
+              <label>
+                <input type="radio" name="type" value="both">
+                <span>Both</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <button type="submit" id="calculate">Calculate standings</button>
+        </form>
+      </section>
+
+      <section class="results panel" aria-labelledby="results-title">
+        <header class="results-header">
+          <div>
+            <h2 id="results-title">Standings</h2>
+            <p class="results-range" id="results-range" role="status" hidden></p>
+          </div>
+          <div class="result-options" id="result-options" role="group" aria-label="Standings to display" hidden>
+            <button type="button" data-category="drivers" aria-pressed="true">Drivers</button>
+            <button type="button" data-category="constructors" aria-pressed="false">Constructors</button>
+          </div>
+        </header>
+
+        <p class="results-message" id="results-message" role="status">Choose a race window to calculate standings.</p>
+        <table id="results-table" aria-labelledby="results-title" aria-describedby="results-range" hidden>
+          <thead>
+            <tr>
+              <th scope="col">Pos</th>
+              <th scope="col" id="competitor-heading">Driver</th>
+              <th scope="col" class="points-column">Points</th>
+              <th scope="col" class="wins-column">Wins</th>
+            </tr>
+          </thead>
+          <tbody id="results-body"></tbody>
+        </table>
+      </section>
+    </div>
+  </main>
+
+  <template id="result-row">
+    <tr>
+      <td><span class="rank"></span></td>
+      <th scope="row">
+        <span class="competitor-name"></span>
+        <span class="team-name"></span>
+      </th>
+      <td>
+        <div class="points-cell">
+          <span class="points-track" aria-hidden="true"><span class="points-bar"></span></span>
+          <span class="points-value"></span>
+        </div>
+      </td>
+      <td class="wins"></td>
+    </tr>
+  </template>
+</body>
+</html>
