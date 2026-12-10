@@ -11,6 +11,13 @@ MAX_PAGES_PER_LOOKUP = 20
 CATEGORIES = ("drivers", "constructors")
 CHAMPIONSHIP_CHOICES = (*CATEGORIES, "both")
 
+# Published round and amount for deductions missing or misdated in Jolpica's snapshots.
+CONSTRUCTOR_EVENT_DEDUCTIONS = {
+    "1995": {"benetton": (1, 10), "williams": (1, 6)},  # Brazilian GP fuel ruling
+    "2000": {"mclaren": (10, 10)},  # Austrian GP electronic control unit seal ruling
+    "2020": {"racing_point": (2, 15)},  # Styrian GP brake duct ruling
+}
+
 
 class InvalidStandingsSelection(ValueError):
     """The selected season or round range cannot be calculated."""
@@ -192,6 +199,33 @@ def _event_totals(year, start_round, end_round, categories):
     return points, wins
 
 
+def _apply_constructor_deductions(year, start_round, end_round, snapshot, event_points):
+    """Apply constructor deductions that belong to the requested round window."""
+    prior = {}
+    if start_round > 1:
+        _, prior = fetch_standings(year, "constructors", start_round - 1)
+
+    event_deductions = CONSTRUCTOR_EVENT_DEDUCTIONS.get(str(year), {})
+    for constructor_id, entry in snapshot.items():
+        if constructor_id in event_deductions:
+            penalty_round, deduction = event_deductions[constructor_id]
+            if start_round <= penalty_round <= end_round:
+                event_points[constructor_id] -= deduction
+            continue
+
+        official_points = entry["points"]
+        if official_points == 0:
+            # A championship exclusion can zero the standings for the entire season.
+            event_points[constructor_id] = Decimal(0)
+            continue
+
+        # Cap the event points at the official gain recorded across the window.
+        prior_points = prior.get(constructor_id, {}).get("points", Decimal(0))
+        event_points[constructor_id] = min(
+            event_points[constructor_id], official_points - prior_points
+        )
+
+
 def iter_custom_standings(year, start_round, end_round, categories):
     """Calculate each requested championship from the same race and sprint results."""
     categories = tuple(categories)
@@ -201,10 +235,9 @@ def iter_custom_standings(year, start_round, end_round, categories):
         _, snapshot = fetch_standings(year, category, end_round)
         category_points = points[category]
         if category == "constructors" and (year == "current" or int(year) > 1979):
-            # A constructor can register race results without receiving championship points.
-            for constructor_id, entry in snapshot.items():
-                if entry["points"] == 0:
-                    category_points[constructor_id] = Decimal(0)
+            _apply_constructor_deductions(
+                year, start_round, end_round, snapshot, category_points
+            )
 
         results = [
             {
