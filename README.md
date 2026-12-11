@@ -21,6 +21,16 @@ The app fetches standings from Jolpica F1. You can also launch it with `python f
 python3 f1standingsscript.py 2025 10 --end 18 --type both
 ```
 
+## Tests
+
+With the project's dependencies installed, run the suite locally.
+
+```sh
+python -m unittest discover -s tests -v
+```
+
+The tests use sample Jolpica responses. GitHub Actions runs the suite on pull requests and pushes to `main`.
+
 ## Project layout
 
 ```text
@@ -30,6 +40,7 @@ f1standings/
   web.py         Flask app and standings API
   templates/     Jinja page
   static/        Browser JavaScript, styles, and artwork
+tests/               Calculator and Flask tests
 f1standingsscript.py  Command-line entry point
 f1standingsui.py      Local Flask entry point
 requirements.txt      Flask dependency

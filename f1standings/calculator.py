@@ -149,6 +149,7 @@ def _event_totals(year, start_round, end_round, categories):
     points = {category: defaultdict(Decimal) for category in categories}
     wins = {category: defaultdict(int) for category in categories}
     best_constructor_scores = {}
+    start_race_name = None
     sessions = [("results", "Results")]
     if year == "current" or int(year) >= 2021:
         sessions.append(("sprint", "SprintResults"))
@@ -163,6 +164,8 @@ def _event_totals(year, start_round, end_round, categories):
             race_round = int(race["round"])
             if not start_round <= race_round <= end_round:
                 continue
+            if race_round == start_round and not start_race_name:
+                start_race_name = race.get("raceName")
 
             season = int(race["season"])
             for entry in race[entries_key]:
@@ -196,7 +199,7 @@ def _event_totals(year, start_round, end_round, categories):
     for (_, constructor_id), score in best_constructor_scores.items():
         points["constructors"][constructor_id] += score
 
-    return points, wins
+    return points, wins, start_race_name
 
 
 def _apply_constructor_deductions(year, start_round, end_round, snapshot, event_points):
@@ -226,11 +229,7 @@ def _apply_constructor_deductions(year, start_round, end_round, snapshot, event_
         )
 
 
-def iter_custom_standings(year, start_round, end_round, categories):
-    """Calculate each requested championship from the same race and sprint results."""
-    categories = tuple(categories)
-    points, wins = _event_totals(year, start_round, end_round, categories)
-
+def _iter_category_standings(year, start_round, end_round, categories, points, wins):
     for category in categories:
         _, snapshot = fetch_standings(year, category, end_round)
         category_points = points[category]
@@ -249,6 +248,20 @@ def iter_custom_standings(year, start_round, end_round, categories):
         ]
         results.sort(key=lambda entry: (-entry["points"], -entry["wins"], entry["name"]))
         yield category, results
+
+
+def calculate_standings_window(year, start_round, end_round, categories):
+    """Return the starting race name and an iterator over the championships."""
+    categories = tuple(categories)
+    points, wins, start_race_name = _event_totals(year, start_round, end_round, categories)
+    standings = _iter_category_standings(year, start_round, end_round, categories, points, wins)
+    return start_race_name, standings
+
+
+def iter_custom_standings(year, start_round, end_round, categories):
+    """Calculate each requested championship from the same race and sprint results."""
+    _, standings = calculate_standings_window(year, start_round, end_round, categories)
+    yield from standings
 
 
 def calculate_custom_standings(year, start_round, end_round, category):

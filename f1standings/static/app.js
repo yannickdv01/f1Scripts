@@ -2,6 +2,8 @@ const form = document.querySelector("#standings-form");
 const calculate = document.querySelector("#calculate");
 const resultsTitle = document.querySelector("#results-title");
 const resultsRange = document.querySelector("#results-range");
+const resultsRounds = document.querySelector("#results-rounds");
+const resultsStart = document.querySelector("#results-start");
 const resultsMessage = document.querySelector("#results-message");
 const resultOptions = document.querySelector("#result-options");
 const categoryButtons = resultOptions.querySelectorAll("button");
@@ -45,12 +47,15 @@ function showCategory(category) {
 function showResults(data) {
   result = data;
   const categories = Object.keys(result.standings);
-  const { year, start_round, end_round } = result;
+  const { year, start_round, end_round, start_race_name } = result;
   const rounds = start_round === end_round
     ? `Round ${start_round}`
     : `Rounds ${start_round}–${end_round}`;
 
-  resultsRange.textContent = `${year} season · ${rounds}`;
+  resultsRounds.textContent = `${year} season · ${rounds}`;
+  resultsStart.textContent = start_race_name
+    ? `First included race · ${start_race_name}`
+    : "The start round is included.";
   showCategory(categories.includes("drivers") ? "drivers" : "constructors");
   resultOptions.hidden = categories.length < 2;
   resultsRange.hidden = false;
