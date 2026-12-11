@@ -292,6 +292,13 @@ legend {
   font-size: 13px;
 }
 
+.results-start {
+  display: block;
+  margin-top: 3px;
+  color: var(--ink);
+  font-weight: 600;
+}
+
 .result-options {
   grid-auto-flow: column;
 }

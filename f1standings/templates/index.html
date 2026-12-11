@@ -40,14 +40,16 @@
           <div class="round-fields">
             <label class="field">
               Start round
-              <input id="start" name="start" type="number" min="1" value="10" required>
+              <input id="start" name="start" type="number" min="1" value="10" aria-describedby="round-hint" required>
             </label>
             <label class="field">
               End round
-              <input id="end" name="end" type="number" min="1" placeholder="Latest" aria-describedby="end-hint">
+              <input id="end" name="end" type="number" min="1" placeholder="Latest" aria-describedby="round-hint">
             </label>
           </div>
-          <p class="hint" id="end-hint">Leave the end blank for the latest completed round.</p>
+          <p class="hint" id="round-hint">
+            Results include the start round. Leave the end blank for the latest completed round.
+          </p>
 
           <fieldset>
             <legend>Championship</legend>
@@ -75,7 +77,10 @@
         <header class="results-header">
           <div>
             <h2 id="results-title">Standings</h2>
-            <p class="results-range" id="results-range" role="status" hidden></p>
+            <p class="results-range" id="results-range" role="status" hidden>
+              <span id="results-rounds"></span>
+              <span class="results-start" id="results-start"></span>
+            </p>
           </div>
           <div class="result-options" id="result-options" role="group" aria-label="Standings to display" hidden>
             <button type="button" data-category="drivers" aria-pressed="true">Drivers</button>
